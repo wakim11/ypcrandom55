@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YPC RANDOM</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap');
+
+        :root {
+            --primary-color: #007BFF;
+            --primary-hover: #0056b3;
+            --bg-start: #8BC6EC;
+            --bg-end: #FDE7A7;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --border-color: #e0e6ed;
+            --shadow-light: rgba(0, 0, 0, 0.05);
+            --shadow-strong: rgba(0, 0, 0, 0.1);
+            --pointer-color: #FF0000;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px;
+            box-sizing: border-box;
+            margin: 0;
+            line-height: 1.6;
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            background-size: 400% 400%;
+            animation: backgroundAnimation 15s ease infinite;
+        }
+
+        @keyframes backgroundAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1, h3, h4 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        h4 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-top: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px var(--shadow-light);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            margin-top: 20px;
+            box-sizing: border-box;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1em;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+        }
+
+        #spinBtn {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            margin-top: 15px;
+        }
+
+        #spinBtn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.25);
+        }
+
+        #spinBtn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0, 123, 255, 0.15);
+        }
+
+        #wheelContainer {
+            position: relative;
+            width: 70vw;
+            height: 70vw;
+            max-width: 300px;
+            max-height: 300px;
+            margin: 30px auto;
+        }
+
+        #wheelCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            box-shadow: 0 8px 20px var(--shadow-strong);
+        }
+
+        #pointer {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 30px solid var(--pointer-color);
+            z-index: 10;
+        }
+
+        #result {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-top: 20px;
+            min-height: 40px;
+            color: var(--primary-color);
+        }
+
+        /* CSS สำหรับ Popup */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .popup-content {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px var(--shadow-light);
+            text-align: center;
+            width: 90%;
+            max-width: 350px;
+            animation: fadeIn 0.5s ease-out forwards;
+            box-sizing: border-box;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .popup-message {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .popup-close-btn {
+            padding: 10px 20px;
+            font-size: 1em;
+            font-weight: 600;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .popup-close-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Loader */
+        .loader-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Media Queries for Mobile Responsiveness */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            h3 {
+                font-size: 1.8rem;
+            }
+            h4 {
+                font-size: 1.1rem;
+            }
+            .container {
+                padding: 20px;
+            }
+            .input-group input {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+            #spinBtn {
+                padding: 10px;
+                font-size: 1em;
+            }
+            .popup-message {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h3>โปรแกรมจัดกลุ่มกีฬาสี YPC 2025</h3>
+    <h4>สามารถสุ่มได้เพียง 1 ครั้ง เท่านั้น!!</h4>
+    
+    <div class="container">
+        <div class="input-group">
+            <label for="employeeIdInput">รหัสพนักงาน:</label>
+            <input type="tel" id="employeeIdInput" placeholder="กรอกรหัสพนักงาน" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="input-group">
+            <label for="nameInput">ชื่อ-นามสกุล:</label>
+            <input type="text" id="nameInput" placeholder="กรอกชื่อ-นามสกุล">
+        </div>
+        
+        <button id="spinBtn">หมุนวงล้อ</button>
+
+        <div id="wheelContainer">
+            <canvas id="wheelCanvas" width="300" height="300"></canvas>
+            <div id="pointer"></div>
+        </div>
+        <div id="result"></div>
+    </div>
+
+    <div id="popupOverlay" class="popup-overlay">
+        <div class="popup-content">
+            <p id="popupMessage" class="popup-message"></p>
+            <button id="popupCloseBtn" class="popup-close-btn" onclick="closePopup()">ปิด</button>
+        </div>
+    </div>
+
+    <div id="loader" class="loader-overlay">
+        <div class="loader-spinner"></div>
+    </div>
+    
+    <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbyshDJDnI2nYFRUA90rFF97iN4XQXz0ABlFubciIheEWbHVl6SDA1GxSD_fvFJFs5poaA/exec";
+    
+    const colors = ["#4FC3F7", "#FFB74D", "#F06292", "#81C784"];
+    const labels = ["สีฟ้า", "สีส้ม", "สีชมพู", "สีเขียว"];
+    let spinning = false;
+    let rotation = 0;
+    
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const spinBtn = document.getElementById("spinBtn");
+    
+    function resizeCanvas() {
+        const containerWidth = document.getElementById("wheelContainer").offsetWidth;
+        canvas.width = containerWidth;
+        canvas.height = containerWidth;
+        drawWheel(rotation);
+    }
+    
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', resizeCanvas);
+
+    function drawWheel(currentRotation) {
+        const currentRadius = canvas.width / 2;
+        const numSections = colors.length;
+        const arc = (2 * Math.PI) / numSections;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < numSections; i++) {
+            const startAngle = currentRotation + i * arc;
+            const endAngle = startAngle + arc;
+            ctx.beginPath();
+            ctx.moveTo(currentRadius, currentRadius);
+            ctx.arc(currentRadius, currentRadius, currentRadius, startAngle, endAngle);
+            ctx.fillStyle = colors[i % colors.length];
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(currentRadius, currentRadius);
+            ctx.rotate(startAngle + arc / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#000";
+            
+            const fontSize = currentRadius * 0.0;
+            ctx.font = `bold ${fontSize}px 'Kanit', sans-serif`;
+            
+            ctx.fillText(labels[i % labels.length], currentRadius - 15, 5);
+            ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.arc(currentRadius, currentRadius, 20, 0, 2 * Math.PI);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+    }
+
+    spinBtn.addEventListener('click', async () => {
+        if (spinning) return;
+
+        const employeeId = document.getElementById("employeeIdInput").value.trim();
+        const name = document.getElementById("nameInput").value.trim();
+        if (!employeeId || !name) {
+            showPopup("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        }
+
+        // ตรวจสอบสถานะผู้ใช้ก่อนหมุน
+        const userStatus = await checkUserStatus(employeeId, name);
+
+        if (userStatus.hasSpun) {
+            showPopup(userStatus.message);
+            return;
+        }
+
+        // ถ้าผู้ใช้ยังไม่เคยหมุน ให้ดำเนินการหมุนวงล้อ
+        spinning = true;
+        let spinSpeed = Math.random() * 0.1 + 0.3;
+        const friction = 0.992;
+        let animationFrameId;
+
+        function animate() {
+            rotation += spinSpeed;
+            spinSpeed *= friction;
+            drawWheel(rotation);
+
+            if (spinSpeed < 0.002) {
+                cancelAnimationFrame(animationFrameId);
+                const numSections = colors.length;
+                const degreePerSection = 360 / numSections;
+                const totalRotationDegrees = (rotation * 180 / Math.PI) % 360;
+                
+                const pointerAngle = (360 - (totalRotationDegrees % 360) + 90) % 360;
+                const selectedIndex = Math.floor(pointerAngle / degreePerSection);
+                const selectedColor = labels[selectedIndex];
+                
+                sendDataWithFetch(employeeId, name, selectedColor);
+
+                spinning = false;
+                rotation = rotation % (2 * Math.PI);
+            } else {
+                animationFrameId = requestAnimationFrame(animate);
+            }
+        }
+        animate();
+    });
+    
+    // แก้ไขฟังก์ชัน checkUserStatus เพื่อส่งทั้ง ID และ Name ไปตรวจสอบ
+    async function checkUserStatus(employeeId, name) {
+        const data = new URLSearchParams();
+        data.append("action", "checkStatus");
+        data.append("id", employeeId);
+        data.append("name", name); // เพิ่ม name ในการตรวจสอบ
+
+        const loader = document.getElementById("loader");
+        loader.style.display = 'flex';
+
+        try {
+            const response = await fetch(scriptURL, {
+                method: 'POST',
+                body: data
+            });
+
+            const result = await response.json();
+            loader.style.display = 'none';
+            return result;
+        } catch (error) {
+            loader.style.display = 'none';
+            console.error("Check user status error:", error);
+            showPopup(`เกิดข้อผิดพลาดในการตรวจสอบข้อมูล: ${error.message}`);
+            return { hasSpun: true, message: "ไม่สามารถเชื่อมต่อเพื่อตรวจสอบสถานะได้" };
+        }
+    }
+    
+    async function sendDataWithFetch(employeeId, name, color) {
+        const data = new URLSearchParams();
+        data.append("action", "saveData");
+        data.append("id", employeeId);
+        data.append("name", name);
+        data.append("color", color);
+
+        const loader = document.getElementById("loader");
+        loader.style.display = 'flex';
+
+        try {
+            const response = await fetch(scriptURL, {
+                method: 'POST',
+                body: data
+            });
+            
+            const result = await response.json();
+            
+            if (result.result === "success") {
+                showPopup(`ยินดีด้วย! คุณได้อยู่ ${color}`);
+                document.getElementById("employeeIdInput").value = "";
+                document.getElementById("nameInput").value = "";
+            } else {
+                showPopup(`เกิดข้อผิดพลาด: ${result.message || 'ไม่สามารถบันทึกข้อมูลได้'}`);
+            }
+        } catch (error) {
+            showPopup(`เกิดข้อผิดพลาดในการเชื่อมต่อ: ${error.message}`);
+            console.error("Fetch error:", error);
+        } finally {
+            loader.style.display = 'none';
+        }
+    }
+    
+    function showPopup(message) {
+        document.getElementById('popupMessage').innerText = message;
+        document.getElementById('popupOverlay').style.display = 'flex';
+    }
+
+    function closePopup() {
+        document.getElementById('popupOverlay').style.display = 'none';
+    }
+</script>
+</body>
+</html>
